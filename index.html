@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farmer Buyer Marketplace</title>
+<style>
+body { font-family: Arial; background-color: lightgreen; margin: 0; }
+header { background-color: green; color: white; text-align: center; padding: 20px; }
+header h1 { margin: 0 0 6px; }
+header p { margin: 4px 0; }
+.tag { font-weight: bold; }
+nav { background-color: darkgreen; padding: 15px; text-align: center; }
+nav a { color: white; margin: 10px; text-decoration: none; }
+main { display: block; }
+section { background-color: white; margin: 20px; padding: 20px; border-radius: 10px; }
+section { display: none; }
+section.active { display: block; }
+nav a.on { background: #ffffff33; font-weight: bold; }
+h2 { color: green; }
+input, select { padding: 10px; margin: 8px; width: 90%; max-width: 420px; }
+button { background-color: green; color: white; padding: 10px 20px; border: none; cursor: pointer; margin: 4px; }
+button.alt { background-color: green; }
+button.chip { background: #e8f5e9; color: green; border: 1px solid green; }
+button.chip.on { background: green; color: white; }
+button.danger { background: #c62828; color: white; padding: 5px 10px; }
+.row { display: block; margin: 0; }
+.note { color: #555; font-size: 14px; }
+.msg { margin-top: 8px; font-weight: bold; color: green; }
+.err { color: #c62828; }
+.tw { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ccc; white-space: nowrap; }
+th { background: green; color: white; position: sticky; top: 0; }
+.save { color: green; font-weight: bold; }
+.steps { margin-top: 10px; }
+.step { display: inline-block; padding: 4px 12px; margin: 3px; border-radius: 15px; background: #ddd; }
+.step.done { background: green; color: white; }
+footer { background-color: darkgreen; color: white; text-align: center; padding: 15px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌾 Farmer Buyer Marketplace</h1>
+  <p>Team: QUANTUM MINDS (SKCET)</p>
+  <p>Divyasri S, Hari Prabakaran S, Ishaanath Gokul I</p>
+  <p class="tag">Reduce middlemen, increase farmer income</p>
+</header>
+<nav>
+    <a href="#reg">Registration</a><a href="#list">Product Listing</a><a href="#market">Marketplace</a>
+    <a href="#order">Order &amp; Payment</a><a href="#track">Delivery Tracking</a>
+  </nav>
+
+
+<main>
+<section id="reg">
+  <h2>1. User Registration</h2>
+  <div class="row">
+    <select id="role"><option>Farmer</option><option>Buyer</option></select>
+    <input id="uname" placeholder="Full name">
+    <input id="uphone" placeholder="Phone number" inputmode="numeric" maxlength="10">
+    <button onclick="register()">Register</button>
+  </div>
+  <div id="regMsg" class="msg"></div>
+</section>
+
+<section id="list">
+  <h2>2. Farmer Product Listing</h2>
+  <div class="row">
+    <select id="crop" onchange="onCrop()"></select>
+    <input id="otherName" placeholder="Crop name" style="display:none">
+    <input id="qty" type="number" min="1" placeholder="Quantity (kg)">
+    <input id="fprice" type="number" min="1" placeholder="Farmer price (Rs/kg)">
+    <input id="mprice" type="number" min="1" placeholder="Middlemen price (Rs/kg)">
+  </div>
+  <div class="row">
+    <button onclick="addProduct()">Add Product</button>
+    <button class="alt" onclick="addAll()">Add all fruits and vegetables</button>
+  </div>
+  <p class="note">The middlemen price is what buyers pay in the normal market. Buyers see how much they save.</p>
+  <div id="listMsg" class="msg"></div>
+  <p><b id="count">0</b> products listed</p>
+  <div class="tw"><table>
+    <thead><tr><th>Crop</th><th>Farmer</th><th>Quantity</th><th>Farmer Price</th><th>Middlemen Price</th><th></th></tr></thead>
+    <tbody id="listBody"></tbody>
+  </table></div>
+</section>
+
+<section id="market">
+  <h2>3. Buyer Marketplace</h2>
+  <div class="row" id="filters"></div>
+  <h3>Available Products</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Crop</th><th>Farmer</th><th>Quantity</th><th>Farmer Price</th><th>Middlemen Price</th><th>You Save</th><th></th></tr></thead>
+    <tbody id="marketBody"></tbody>
+  </table></div>
+</section>
+
+<section id="order">
+  <h2>4. Order &amp; Payment</h2>
+  <div class="row">
+    <select id="orderItem"></select>
+    <input id="orderQty" type="number" min="1" placeholder="Quantity (kg)">
+  </div>
+  <div class="row">
+    <select id="pay"><option>Cash on Delivery</option><option>UPI</option><option>Card</option></select>
+    <button onclick="placeOrder()">Place Order</button>
+  </div>
+  <div id="orderMsg" class="msg"></div>
+</section>
+
+<section id="track">
+  <h2>5. Delivery Tracking</h2>
+  <h3>Buyer: track your order</h3>
+  <div class="row">
+    <input id="trackId" placeholder="Order ID (e.g. ORD1001)">
+    <button onclick="trackOrder()">Track Order</button>
+  </div>
+  <div id="trackOut"></div>
+  <h3>Farmer: update delivery status</h3>
+  <div class="row">
+    <input id="updId" placeholder="Order ID">
+    <select id="updStatus"><option>Packed</option><option>Out for Delivery</option><option>Delivered</option></select>
+    <button onclick="updateStatus()">Update Status</button>
+  </div>
+  <div id="updMsg" class="msg"></div>
+</section>
+</main>
+
+<footer>© 2026 Farmer Buyer Marketplace · Team Quantum Minds, SKCET<br>Reduce middlemen, increase farmer income.</footer>
+
+<script>
+// name:farmerPrice:middlemenPrice  (Rs per kg)
+const CATALOG = {
+  Vegetables: "Tomato:20:30,Potato:21:28,Onion:27:35,Carrot:32:40,Brinjal:28:32,Cabbage:18:25,Cauliflower:25:35,Broccoli:62:80,Ladies finger:37:45,Green chilli:51:60,Capsicum:49:70,Cucumber:19:25,Pumpkin:15:20,Bottle gourd:18:22,Ridge gourd:34:40,Bitter gourd:30:45,Snake gourd:26:35,Beans:43:55,Peas:56:70,Beetroot:30:35,Radish:21:30,Spinach:21:30,Coriander leaves:31:40,Curry leaves:49:60,Garlic:102:120,Ginger:63:90,Sweet potato:30:40,Drumstick:46:60,Corn:21:25,Mushroom:129:150,Raw banana:20:30,Tapioca:21:28",
+  Fruits: "Banana:35:45,Apple:122:150,Mango:77:90,Orange:49:70,Sweet lime:43:60,Lemon:62:80,Grapes:66:80,Watermelon:16:20,Muskmelon:28:40,Pineapple:37:50,Papaya:26:35,Guava:49:60,Pomegranate:112:130,Sapota:41:60,Jackfruit:30:40,Custard apple:78:100,Dragon fruit:97:120,Pear:112:130,Peach:84:120,Plum:110:150,Strawberry:156:200,Cherry:328:400,Kiwi:214:250,Coconut:25:35,Lychee:148:200,Fig:194:250,Dates:246:300",
+  Grains: "Rice:43:50"
+};
+const crops = [];
+for (const cat in CATALOG) CATALOG[cat].split(",").forEach(s => {
+  const [name, f, m] = s.split(":"); crops.push({ name, cat, f: +f, m: +m });
+});
+
+let products = [], orders = [], nextProd = 1, nextOrder = 1001, user = null, filter = "All";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const say = (id, text, bad) => { const e = $(id); e.textContent = text; e.className = "msg" + (bad ? " err" : ""); };
+
+// 1. Registration
+function register() {
+  const name = $("uname").value.trim(), phone = $("uphone").value.trim(), role = $("role").value;
+  if (!name) return say("regMsg", "Enter your full name.", true);
+  if (!/^\d{10}$/.test(phone)) return say("regMsg", "Enter a 10-digit phone number.", true);
+  user = { name, phone, role };
+  say("regMsg", `Registered ${name} as ${role}.`);
+}
+
+// 2. Product listing
+function buildCropSelect() {
+  let h = '<option value="">Select a crop</option>';
+  for (const cat in CATALOG) {
+    h += `<optgroup label="${cat}">` + crops.filter(c => c.cat === cat).map(c => `<option>${c.name}</option>`).join("") + "</optgroup>";
+  }
+  $("crop").innerHTML = h + "<option value='__other'>Other (type the name)</option>";
+}
+function onCrop() {
+  const v = $("crop").value, c = crops.find(x => x.name === v);
+  $("otherName").style.display = v === "__other" ? "" : "none";
+  if (c) { $("fprice").value = c.f; $("mprice").value = c.m; }
+}
+function addProduct() {
+  if (user && user.role === "Buyer") return say("listMsg", "Only farmers can list products.", true);
+  let name = $("crop").value;
+  if (name === "__other") name = $("otherName").value.trim();
+  const qty = +$("qty").value, f = +$("fprice").value, m = +$("mprice").value;
+  if (!name) return say("listMsg", "Select or type a crop.", true);
+  if (!(qty > 0 && f > 0 && m > 0)) return say("listMsg", "Enter quantity and both prices.", true);
+  if (f >= m) return say("listMsg", "Farmer price must be lower than the middlemen price.", true);
+  const cat = (crops.find(c => c.name === name) || { cat: "Vegetables" }).cat;
+  products.push({ id: nextProd++, name, cat, farmer: user ? user.name : "Ravi Kumar", qty, f, m });
+  say("listMsg", `${name} added.`); renderAll();
+}
+function addAll() {
+  const farmers = ["Ravi Kumar", "Meena Devi"];
+  crops.filter(c => c.cat !== "Grains").forEach((c, i) => {
+    products.push({ id: nextProd++, name: c.name, cat: c.cat, farmer: farmers[i % 2], qty: 40 + ((i * 37) % 250), f: c.f, m: c.m });
+  });
+  say("listMsg", "All fruits and vegetables added."); renderAll();
+}
+function removeProduct(id) { products = products.filter(p => p.id !== id); renderAll(); }
+
+// 3. Marketplace
+function renderFilters() {
+  $("filters").innerHTML = ["All", "Vegetables", "Fruits", "Grains"].map(f =>
+    `<button class="chip ${f === filter ? "on" : ""}" onclick="setFilter('${f}')">${f}</button>`).join("");
+}
+function setFilter(f) { filter = f; renderAll(); }
+const savePct = p => Math.round((p.m - p.f) / p.m * 100);
+
+// 4. Orders
+function placeOrder() {
+  const p = products.find(x => x.id === +$("orderItem").value), q = +$("orderQty").value;
+  if (!p) return say("orderMsg", "Choose a product to order.", true);
+  if (!(q > 0)) return say("orderMsg", "Enter a quantity in kg.", true);
+  if (q > p.qty) return say("orderMsg", `Only ${p.qty} kg available.`, true);
+  p.qty -= q;
+  const o = { id: "ORD" + nextOrder++, item: p.name, farmer: p.farmer, q, total: q * p.f, pay: $("pay").value, status: "Order placed" };
+  orders.push(o);
+  const who = user ? ", " + esc(user.name) : "";
+  const box = $("orderMsg"); box.className = "msg";
+  box.innerHTML = `Order Placed Successfully!<br>Order ID: ${o.id}<br>${q} kg ${esc(p.name)}, Total Rs.${o.total} via ${esc(o.pay)}
+    <div style="background:#e8f5e9;border:2px solid green;border-radius:10px;padding:15px;margin-top:12px;text-align:center">
+    <h3 style="margin:0 0 6px;color:green">🙏 Thank you for your order${who}!</h3>
+    <p style="margin:4px 0;font-weight:normal">You bought fresh ${esc(p.name)} directly from ${esc(p.farmer)}. Your purchase helps the farmer earn more.</p>
+    <a href="#track" onclick="$('trackId').value='${o.id}';$('updId').value='${o.id}';trackOrder()">Track this order</a> | <a href="#market">Continue shopping</a></div>`;
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+  $("orderQty").value = ""; renderAll();
+}
+
+// 5. Tracking
+const STAGES = ["Order placed", "Packed", "Out for Delivery", "Delivered"];
+function trackOrder() {
+  const o = orders.find(x => x.id === $("trackId").value.trim().toUpperCase());
+  if (!o) return $("trackOut").innerHTML = '<p class="msg err">No order found with that ID.</p>';
+  const at = STAGES.indexOf(o.status);
+  $("trackOut").innerHTML = `<p>${esc(o.item)}, ${o.q} kg from ${esc(o.farmer)}. Total Rs.${o.total} (${esc(o.pay)})</p>
+    <div class="steps">${STAGES.map((s, i) => `<span class="step ${i <= at ? "done" : ""}">${s}</span>`).join("")}</div>`;
+}
+function updateStatus() {
+  const o = orders.find(x => x.id === $("updId").value.trim().toUpperCase());
+  if (!o) return say("updMsg", "No order found with that ID.", true);
+  o.status = $("updStatus").value;
+  say("updMsg", `${o.id} is now ${o.status}.`);
+  if ($("trackId").value.trim().toUpperCase() === o.id) trackOrder();
+}
+
+// Rendering
+function renderAll() {
+  $("count").textContent = products.length;
+  $("listBody").innerHTML = products.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.farmer)}</td><td>${p.qty} kg</td>
+    <td>Rs.${p.f}</td><td>Rs.${p.m}</td><td><button class="danger" onclick="removeProduct(${p.id})">Remove</button></td></tr>`).join("")
+    || '<tr><td colspan="6" class="note">No products yet. Add one or use "Add all fruits and vegetables".</td></tr>';
+  renderFilters();
+  const shown = products.filter(p => p.qty > 0 && (filter === "All" || p.cat === filter)).sort((a, b) => a.f - b.f);
+  $("marketBody").innerHTML = shown.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.farmer)}</td><td>${p.qty} kg</td>
+    <td><b>Rs.${p.f}</b></td><td>Rs.${p.m}</td><td class="save">${savePct(p)}%</td>
+    <td><button onclick="pick(${p.id})">Order</button></td></tr>`).join("")
+    || '<tr><td colspan="7" class="note">Nothing available yet.</td></tr>';
+  const sel = $("orderItem"), cur = sel.value;
+  sel.innerHTML = '<option value="">Select a product</option>' + products.filter(p => p.qty > 0).map(p =>
+    `<option value="${p.id}">${esc(p.name)} - ${esc(p.farmer)} - Rs.${p.f}/kg (${p.qty} kg)</option>`).join("");
+  sel.value = cur;
+}
+function pick(id) { $("orderItem").value = id; location.hash = "#order"; $("orderQty").focus(); }
+
+// Show one section at a time, driven by the nav links / URL hash
+const SECTIONS = ["reg", "list", "market", "order", "track"];
+function showSection() {
+  const id = SECTIONS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "reg";
+  SECTIONS.forEach(x => $(x).classList.toggle("active", x === id));
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", showSection);
+buildCropSelect(); addAll(); showSection();
+</script>
+</body>
+</html>
